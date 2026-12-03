@@ -1,0 +1,7 @@
+---
+# Servidor web: usa a role servidor_web
+- name: Configurar o servidor web
+  hosts: web
+  become: yes
+  roles:
+    - servidor_web

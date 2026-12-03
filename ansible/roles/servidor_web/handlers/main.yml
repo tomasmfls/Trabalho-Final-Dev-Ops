@@ -1,0 +1,8 @@
+---
+- name: reiniciar httpd
+  ansible.builtin.service:
+    name: httpd
+    state: restarted
+
+- name: recarregar firewall
+  ansible.builtin.command: firewall-cmd --reload

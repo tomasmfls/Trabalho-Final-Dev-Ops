@@ -1,0 +1,66 @@
+---
+# Servidor de integracao continua: Docker + SonarQube + Jenkins
+- name: Configurar o servidor de CI
+  hosts: ci
+  become: yes
+  tasks:
+    - name: Limites de memoria exigidos pelo SonarQube
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-sonarqube.conf
+        content: |
+          vm.max_map_count=524288
+          fs.file-max=131072
+      register: sysctl
+
+    - name: Aplicar os limites
+      ansible.builtin.command: sysctl --system
+      when: sysctl.changed
+
+    - name: Adicionar o repositorio do Docker
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/rhel/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+
+    - name: Instalar o Docker e o plugin compose
+      ansible.builtin.dnf:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-compose-plugin]
+        state: present
+
+    - name: Iniciar e habilitar o Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Colocar o usuario vagrant no grupo docker
+      ansible.builtin.user:
+        name: vagrant
+        groups: docker
+        append: yes
+
+    - name: Copiar os arquivos do compose
+      ansible.builtin.copy:
+        src: ../ci/
+        dest: /opt/ci/
+
+    - name: Gravar a senha do Jenkins no .env (fora do Git)
+      ansible.builtin.copy:
+        dest: /opt/ci/.env
+        content: "JENKINS_ADMIN_SENHA={{ jenkins_senha }}\n"
+        mode: "0600"
+      no_log: true
+
+    - name: Liberar as portas 9000 e 8080 no firewall
+      ansible.builtin.command: firewall-cmd --permanent --add-port=9000/tcp --add-port=8080/tcp
+      changed_when: false
+
+    - name: Recarregar firewall
+      ansible.builtin.command: firewall-cmd --reload
+      changed_when: false
+
+    - name: Subir os containers
+      ansible.builtin.command: docker compose up -d --build
+      args:
+        chdir: /opt/ci
+      register: compose
+      changed_when: "'Started' in compose.stderr or 'Created' in compose.stderr"

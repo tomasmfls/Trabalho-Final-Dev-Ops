@@ -1,0 +1,4 @@
+# Copie para ~/segredos.yml no control e troque os valores.
+# O arquivo real NAO vai para o GitHub.
+senha_banco: "trocar"
+jenkins_senha: "trocar"

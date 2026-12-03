@@ -1,0 +1,39 @@
+---
+# Servidor de banco de dados
+- name: Configurar o servidor de banco
+  hosts: banco
+  become: yes
+  vars:
+    nome_banco: notas
+    usuario_banco: app_notas
+  tasks:
+    - name: Instalar o MariaDB
+      ansible.builtin.dnf:
+        name: mariadb-server
+        state: present
+
+    - name: Iniciar e habilitar o MariaDB
+      ansible.builtin.service:
+        name: mariadb
+        state: started
+        enabled: yes
+
+    - name: Criar o banco da aplicacao
+      ansible.builtin.command: mysql -e "CREATE DATABASE IF NOT EXISTS {{ nome_banco }};"
+      changed_when: false
+
+    - name: Criar o usuario da aplicacao (acesso so pela rede do laboratorio)
+      ansible.builtin.command: >
+        mysql -e "CREATE USER IF NOT EXISTS '{{ usuario_banco }}'@'192.168.56.%' IDENTIFIED BY '{{ senha_banco }}';
+        GRANT ALL ON {{ nome_banco }}.* TO '{{ usuario_banco }}'@'192.168.56.%';"
+      changed_when: false
+      no_log: true
+
+    - name: Liberar a porta do MariaDB no firewall
+      ansible.builtin.command: firewall-cmd --permanent --add-service=mysql
+      register: fw
+      changed_when: "'ALREADY_ENABLED' not in fw.stderr"
+
+    - name: Recarregar firewall
+      ansible.builtin.command: firewall-cmd --reload
+      changed_when: false

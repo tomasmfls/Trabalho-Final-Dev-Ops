@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Sistema de Notas - DevOps</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f5f9; text-align: center; padding-top: 60px; }
+    .caixa { background: #fff; display: inline-block; padding: 30px 60px; border-radius: 8px; border: 1px solid #d0d7e2; }
+    td { padding: 4px 14px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="caixa">
+    <h1>Sistema de Notas</h1>
+    <p>Trabalho Final de DevOps - Tomas Madruga Flores</p>
+    <table>
+      <tr><td>Servidor</td><td>{{ inventory_hostname }} ({{ ansible_host }})</td></tr>
+      <tr><td>Versao (build)</td><td>{{ versao }}</td></tr>
+      <tr><td>Commit</td><td>{{ commit }}</td></tr>
+      <tr><td>Publicado em</td><td>{{ ansible_date_time.date }} {{ ansible_date_time.time }}</td></tr>
+    </table>
+  </div>
+</body>
+</html>

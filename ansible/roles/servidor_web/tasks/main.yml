@@ -1,0 +1,24 @@
+---
+- name: Instalar o Apache (httpd)
+  ansible.builtin.dnf:
+    name: httpd
+    state: present
+
+- name: Publicar a pagina do sistema de notas
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+  notify: reiniciar httpd
+
+- name: Iniciar e habilitar o httpd
+  ansible.builtin.service:
+    name: httpd
+    state: started
+    enabled: yes
+
+- name: Liberar HTTP no firewall
+  ansible.builtin.command: firewall-cmd --permanent --add-service=http
+  register: fw
+  changed_when: "'ALREADY_ENABLED' not in fw.stderr"
+  notify: recarregar firewall
