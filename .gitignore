@@ -1,0 +1,7 @@
+# arquivos que nao vao para o GitHub
+.vagrant/
+*.log
+__pycache__/
+.scannerwork/
+ci/.env
+segredos.yml
