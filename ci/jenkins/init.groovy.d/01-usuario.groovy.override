@@ -13,6 +13,7 @@ if (realm.getUser("tomas") == null) {
 jenkins.setSecurityRealm(realm)
 
 def estrategia = new FullControlOnceLoggedInAuthorizationStrategy()
-estrategia.setAllowAnonymousRead(false)
+// leitura sem login apenas no laboratorio, para mostrar o painel; alterar so com login
+estrategia.setAllowAnonymousRead(true)
 jenkins.setAuthorizationStrategy(estrategia)
 jenkins.save()
