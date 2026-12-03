@@ -1,22 +1,19 @@
-"""Sistema de notas usado no pipeline e na analise do SonarQube.
+"""Sistema de notas usado no pipeline e na analise do SonarQube."""
 
-Alguns problemas foram deixados de proposito para o SonarQube encontrar.
-"""
+import os
 
-SENHA_BANCO = "notas@2026"  # problema: senha escrita no codigo
-URL_SECRETARIA = "http://secretaria.senac.local/api"  # problema: sem HTTPS
+# a senha vem de uma variavel de ambiente, nunca do codigo
+SENHA_BANCO = os.environ.get("NOTAS_DB_SENHA", "")
+URL_SECRETARIA = "https://secretaria.senac.local/api"
 
 MEDIA_APROVACAO = 7.0
 
 
 def media(notas):
     """Calcula a media simples de uma lista de notas."""
-    if len(notas) == 0:
+    if not notas:
         return 0.0
-    soma = 0
-    for i in range(len(notas)):
-        soma = soma + notas[i]
-    return soma / len(notas)
+    return sum(notas) / len(notas)
 
 
 def situacao(nota_final, frequencia):
@@ -25,21 +22,18 @@ def situacao(nota_final, frequencia):
         return "Reprovado por falta"
     if nota_final >= MEDIA_APROVACAO:
         return "Aprovado"
-    elif nota_final >= MEDIA_APROVACAO:
-        return "Aprovado"  # problema: condicao repetida
     return "Reprovado"
 
 
 def buscar_aluno(cursor, nome):
-    # problema: SQL montado concatenando texto (SQL injection)
-    sql = "SELECT * FROM alunos WHERE nome = '" + nome + "'"
-    cursor.execute(sql)
+    # consulta parametrizada: o banco trata o valor, evitando SQL injection
+    cursor.execute("SELECT * FROM alunos WHERE nome = %s", (nome,))
     return cursor.fetchall()
 
 
 def ler_planilha(caminho):
     try:
-        arquivo = open(caminho)
-        return arquivo.read()
-    except:  # problema: except sem tipo esconde qualquer erro
-        pass
+        with open(caminho, encoding="utf-8") as arquivo:
+            return arquivo.read()
+    except OSError:
+        return ""
