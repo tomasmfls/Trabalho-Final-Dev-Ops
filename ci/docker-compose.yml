@@ -1,0 +1,29 @@
+# SonarQube e Jenkins rodando em containers na maquina ci01
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+      - sonar_logs:/opt/sonarqube/logs
+    restart: unless-stopped
+
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+    environment:
+      - JENKINS_ADMIN_SENHA=${JENKINS_ADMIN_SENHA}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    restart: unless-stopped
+
+volumes:
+  sonar_data:
+  sonar_extensions:
+  sonar_logs:
+  jenkins_home:
