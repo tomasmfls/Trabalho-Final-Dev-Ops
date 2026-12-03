@@ -1,0 +1,18 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<!-- Primeiro job do Jenkins: tipo Freestyle, com um passo "Execute shell" -->
+<project>
+  <description>Primeiro job da disciplina (Freestyle): mostra informacoes da maquina do Jenkins</description>
+  <keepDependencies>false</keepDependencies>
+  <canRoam>true</canRoam>
+  <disabled>false</disabled>
+  <builders>
+    <hudson.tasks.Shell>
+      <command>echo "Ola! Este e o primeiro job do Jenkins - Tomas Flores"
+echo "Executando no container: $(hostname)"
+date
+python3 --version
+ansible --version | head -1
+sonar-scanner --version | grep -i scanner</command>
+    </hudson.tasks.Shell>
+  </builders>
+</project>

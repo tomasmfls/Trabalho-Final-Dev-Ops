@@ -1,0 +1,31 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<!-- Primeiro pipeline: script escrito direto no job (Pipeline script), igual ao exemplo da aula -->
+<flow-definition plugin="workflow-job">
+  <description>Pipeline de exemplo com os stages Build, Test e Deploy</description>
+  <definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition" plugin="workflow-cps">
+    <script>pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Executando build da aplicacao'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Executando testes'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Executando deploy'
+            }
+        }
+    }
+}</script>
+    <sandbox>true</sandbox>
+  </definition>
+</flow-definition>
